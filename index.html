@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algorithmes Diagnostiques — MYLAV</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #1478C0;
+      --red: #BB3B3C;
+      --dark: #1F2937;
+      --light: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #374151;
+      --muted: #6B7280;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--light);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: white;
+      border-bottom: 3px solid var(--blue);
+      padding: 24px 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo-text {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--dark);
+    }
+    .logo-text span { color: var(--red); }
+
+    .logo-sub {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--blue) 0%, #0f5a96 100%);
+      color: white;
+      padding: 56px 40px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      opacity: 0.88;
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* MAIN */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    /* FORM SECTION */
+    .form-section {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 36px;
+      margin-bottom: 48px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .form-section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+
+    .form-section .form-intro {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      header { padding: 20px; }
+      .hero { padding: 40px 20px; }
+      .hero h1 { font-size: 24px; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input {
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--dark);
+      background: var(--light);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--blue); background: white; }
+    input::placeholder { color: #9CA3AF; }
+
+    .btn-submit {
+      margin-top: 20px;
+      width: 100%;
+      padding: 14px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-submit:hover { background: #0f5a96; }
+    .btn-submit:disabled { background: #9CA3AF; cursor: not-allowed; }
+
+    .notice {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* SUCCESS */
+    #success-msg {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #success-msg .check {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    #success-msg h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+
+    #success-msg p {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    /* ALGO GRID */
+    .algo-section { display: none; }
+    .algo-section.visible { display: block; }
+
+    .algo-section h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+
+    .algo-section .section-intro {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .algo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .algo-card {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .algo-card:hover {
+      border-color: var(--blue);
+      box-shadow: 0 4px 12px rgba(20,120,192,0.12);
+    }
+
+    .algo-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #EFF6FF;
+      color: var(--blue);
+    }
+
+    .algo-tag.histo { background: #FFF7ED; color: #C2410C; }
+    .algo-tag.nephro { background: #F0FDF4; color: #15803D; }
+    .algo-tag.dermato { background: #FDF4FF; color: #7E22CE; }
+    .algo-tag.gastro { background: #FFFBEB; color: #B45309; }
+    .algo-tag.infectio { background: #FFF1F2; color: var(--red); }
+
+    .algo-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.3;
+    }
+
+    .algo-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .btn-dl {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--blue);
+      color: white;
+      text-decoration: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-dl:hover { background: #0f5a96; }
+
+    .btn-dl svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ERROR */
+    .error-msg {
+      display: none;
+      color: var(--red);
+      font-size: 13px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 32px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo-text">MYL<span>A</span>V</div>
+    <div class="logo-sub">Laboratory of clinicians for clinicians</div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Algorithmes Diagnostiques MYLAV</h1>
+  <p>Des outils pratiques conçus par nos experts pour vous accompagner dans vos décisions cliniques au quotidien.</p>
+</div>
+
+<main>
+
+  <!-- FORMULAIRE -->
+  <div class="form-section" id="form-section">
+    <h2>Accéder aux algorithmes</h2>
+    <p class="form-intro">Renseignez vos coordonnées pour télécharger librement l'ensemble de nos algorithmes diagnostiques. Vos données ne seront jamais partagées à des tiers.</p>
+
+    <form id="access-form">
+      <div class="form-grid">
+        <div class="field">
+          <label for="prenom">Prénom *</label>
+          <input type="text" id="prenom" placeholder="Marie" required>
+        </div>
+        <div class="field">
+          <label for="nom">Nom *</label>
+          <input type="text" id="nom" placeholder="Dupont" required>
+        </div>
+        <div class="field full">
+          <label for="email">Email professionnel *</label>
+          <input type="email" id="email" placeholder="m.dupont@clinique-veterinaire.fr" required>
+        </div>
+        <div class="field full">
+          <label for="clinique">Nom de la clinique</label>
+          <input type="text" id="clinique" placeholder="Clinique Vétérinaire des Lilas">
+        </div>
+        <div class="field full">
+          <label for="ville">Ville</label>
+          <input type="text" id="ville" placeholder="Lyon">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submit-btn">
+        Accéder aux algorithmes →
+      </button>
+      <div class="error-msg" id="error-msg">Une erreur est survenue. Veuillez réessayer.</div>
+      <p class="notice">Données utilisées uniquement par l'équipe MYLAV France. Aucun envoi automatique.</p>
+    </form>
+
+    <div id="success-msg">
+      <div class="check">✓</div>
+      <h3>Accès accordé</h3>
+      <p>Téléchargez les algorithmes ci-dessous.</p>
+    </div>
+  </div>
+
+  <!-- ALGORITHMES (cachés jusqu'à soumission) -->
+  <div class="algo-section" id="algo-section">
+    <h2>Nos algorithmes diagnostiques</h2>
+    <p class="section-intro">7 algorithmes disponibles au téléchargement — cliquez sur chaque document pour l'ouvrir.</p>
+
+    <div class="algo-grid">
+
+      <div class="algo-card">
+        <span class="algo-tag histo">Oncologie</span>
+        <div class="algo-title">Lymphome multicentrique chez le chien</div>
+        <div class="algo-desc">Parcours diagnostique complet pour un traitement adapté — cytologie, immunophénotypage, histologie, diagnostic moléculaire.</div>
+        <a class="btn-dl" href="LYMPHOME.pdf" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+          Télécharger
+        </a>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-tag nephro">Néphrologie</span>
+        <div class="algo-title">Maladies glomérulaires chez le chien</div>
+        <div class="algo-desc">Recommandations de traitement EVRPS — protocoles thérapeutiques, indications immunosuppresseurs, algorithmes de suivi RPCU.</div>
+        <a class="btn-dl" href="MALADIES_GLOMÉRULAIRES.pdf" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+          Télécharger
+        </a>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-tag histo">Oncologie</span>
+        <div class="algo-title">Mastocytome chez le chien</div>
+        <div class="algo-desc">Comment l'algorithme diagnostique et thérapeutique évolue — grade histologique, ganglion sentinelle, thérapie ciblée.</div>
+        <a class="btn-dl" href="MASTOCYTOME.pdf" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+          Télécharger
+        </a>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-tag gastro">Gastro-entérologie</span>
+        <div class="algo-title">Microbiote intestinal chez le chien</div>
+        <div class="algo-desc">Comment, quand et pourquoi évaluer le microbiote — algorithme de prise en charge des diarrhées chroniques, dysbiose.</div>
+        <a class="btn-dl" href="MICROBIOTE.pdf" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+          Télécharger
+        </a>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-tag infectio">Infectiologie</span>
+        <div class="algo-title">PIF — Péritonite Infectieuse Féline</div>
+        <div class="algo-desc">Bilans PIF sèche, humide, suivi et chatteries — comment utiliser les bilans MYLAV pour suivre l'algorithme diagnostique.</div>
+        <a class="btn-dl" href="PIF.pdf" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+          Télécharger
+        </a>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-tag dermato">Dermatologie</span>
+        <div class="algo-title">Prurit chez le chien</div>
+        <div class="algo-desc">Guide pratique pour une bonne démarche diagnostique — exclusion des causes non allergiques, régime d'éviction, dermatite atopique.</div>
+        <a class="btn-dl" href="PRURIT_CHIEN.pdf" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+          Télécharger
+        </a>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-tag histo">Oncologie</span>
+        <div class="algo-title">Tumeurs mélanocytaires chez le chien</div>
+        <div class="algo-desc">Algorithme du mélanome buccal/muqueux — histologie, immunohistochimie, index mitotique, diagnostic moléculaire PARR.</div>
+        <a class="btn-dl" href="TUMEURS_MELANOCYTAIRES.pdf" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+          Télécharger
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  MYLAV Laboratoire d'Analyses Vétérinaires — <a href="https://www.mylav.net/fr" style="color: var(--blue);">www.mylav.net/fr</a>
+</footer>
+
+<script>
+  const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwEZ_Um82A0FtQ0FlCnEOBuf3JU5E9D09s7d_YBHS-Jj3pSDLN5JjR-CTdVzfdqKVlf/exec';
+
+  const form = document.getElementById('access-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const successMsg = document.getElementById('success-msg');
+  const errorMsg = document.getElementById('error-msg');
+  const algoSection = document.getElementById('algo-section');
+
+  function showAlgos() {
+    form.style.display = 'none';
+    successMsg.style.display = 'block';
+    algoSection.classList.add('visible');
+    algoSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.style.display = 'none';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Envoi en cours...';
+
+    const data = {
+      prenom: document.getElementById('prenom').value.trim(),
+      nom: document.getElementById('nom').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      clinique: document.getElementById('clinique').value.trim(),
+      ville: document.getElementById('ville').value.trim(),
+      date: new Date().toLocaleString('fr-FR')
+    };
+
+    // Si pas de webhook configuré, accès direct
+    if (WEBHOOK_URL === 'WEBHOOK_PLACEHOLDER') {
+      showAlgos();
+      return;
+    }
+
+    try {
+      await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      showAlgos();
+    } catch (err) {
+      // En cas d'erreur réseau, on ouvre quand même l'accès
+      showAlgos();
+    }
+  });
+</script>
+
+</body>
+</html>
